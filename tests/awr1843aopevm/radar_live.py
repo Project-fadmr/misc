@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Live decoder for the AWR1843AOPEVM data port (mmWave SDK 3.x out-of-box demo).
 
-Reads the binary TLV stream from the CP2105 Standard (data) port at 921600 8N1,
-or a recorded .bin file, and prints each valid frame with its detected points.
-Frame layout follows docs/awr1843aopevm-uart-spec.md, section 6.
+Reads the binary TLV stream from the CP2105 port0 (if00, the same port as the CLI) at 921600 8N1,
+auto-detected unless --port is given, or a recorded .bin file, and prints each valid frame with its
+detected points. Frame layout follows docs/awr1843aopevm-uart-spec.md, section 6.
 Python 3 standard library only.
 
 Usage:
-    python radar_live.py                      # live port, Ctrl+C to stop
+    python radar_live.py                      # auto-detected live port, Ctrl+C to stop
     python radar_live.py --port /dev/ttyUSB1  # other port
     python radar_live.py --file data_clean.bin
     python radar_live.py --quiet-empty        # hide frames with 0 points
@@ -17,6 +17,7 @@ On a terminal the live view redraws the latest frame in place; piped output and
 """
 import argparse
 import collections
+import glob
 import math
 import os
 import select
@@ -24,8 +25,7 @@ import struct
 import subprocess
 import sys
 
-DEFAULT_PORT = ("/dev/serial/by-id/usb-Silicon_Labs_CP2105_Dual_USB_to_UART_Bridge_Controller_"
-                "019C69A2-if01-port0")
+PORT_GLOB = "/dev/serial/by-id/usb-Silicon_Labs_CP2105*-if00-port0"   # any radar board's port0
 BAUD = 921600
 
 MAGIC = bytes([0x02, 0x01, 0x04, 0x03, 0x06, 0x05, 0x08, 0x07])
@@ -188,6 +188,17 @@ def open_port(path):
     return os.open(path, os.O_RDONLY | os.O_NOCTTY)
 
 
+def detect_port():
+    """The one radar data port under by-id. Raises OSError unless exactly one matches."""
+    found = sorted(glob.glob(PORT_GLOB))
+    if len(found) == 1:
+        return found[0]
+    if not found:
+        raise OSError("no CP2105 radar board found (board unplugged?); use --port to pick a port")
+    raise OSError("several CP2105 radar boards found:\n  " + "\n  ".join(found)
+                  + "\npick one with --port")
+
+
 def read_port(fd):
     """Yields bytes as they arrive, or None after an idle period."""
     while True:
@@ -220,7 +231,7 @@ def run(chunks, quiet_empty, in_place=False):
 
 def main():
     ap = argparse.ArgumentParser(description="Decode AWR1843AOPEVM data-port frames.")
-    ap.add_argument("--port", default=DEFAULT_PORT, help="data port (default: CP2105 port0 by-id)")
+    ap.add_argument("--port", help="data port (default: auto-detect the CP2105 port0 by-id)")
     ap.add_argument("--file", metavar="X.bin", help="decode a recorded stream instead of the port")
     ap.add_argument("--quiet-empty", action="store_true", help="hide frames with no points")
     args = ap.parse_args()
@@ -230,7 +241,7 @@ def main():
         if args.file:
             chunks = read_file(args.file)
         else:
-            fd = open_port(args.port)
+            fd = open_port(args.port or detect_port())
             chunks = read_port(fd)
         # redraw in place only for a live terminal; files and pipes keep the full log
         run(chunks, args.quiet_empty, in_place=fd is not None and sys.stdout.isatty())

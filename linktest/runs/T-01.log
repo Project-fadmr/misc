@@ -1,0 +1,24 @@
+  C3 READY E8:3D:C1:9D:FB:A0
+
+== Latency / jitter: 1000 frames x 32 B every 20 ms ==
+  t=  1.0s  pkts    51  nina_rx    43  frames_ok    50  rtt avg   4.48 ms  p95   6.75 ms
+  t=  2.0s  pkts   101  nina_rx    93  frames_ok   100  rtt avg   4.46 ms  p95   7.12 ms
+  t=  3.0s  pkts   151  nina_rx   143  frames_ok   150  rtt avg   4.58 ms  p95   7.27 ms
+  t=  4.0s  pkts   201  nina_rx   193  frames_ok   200  rtt avg   4.78 ms  p95   7.44 ms
+  t=  5.0s  pkts   251  nina_rx   243  frames_ok   250  rtt avg   4.60 ms  p95   7.83 ms
+  t=  6.0s  pkts   301  nina_rx   293  frames_ok   300  rtt avg   4.24 ms  p95   6.03 ms
+  t=  7.0s  pkts   351  nina_rx   343  frames_ok   350  rtt avg   4.34 ms  p95   6.78 ms
+  t=  8.0s  pkts   401  nina_rx   393  frames_ok   400  rtt avg   4.28 ms  p95   6.70 ms
+  t=  9.0s  pkts   451  nina_rx   443  frames_ok   450  rtt avg   4.03 ms  p95   5.33 ms
+  t= 10.0s  pkts   501  nina_rx   493  frames_ok   500  rtt avg   4.45 ms  p95   7.00 ms
+  t= 11.0s  pkts   551  nina_rx   543  frames_ok   550  rtt avg   4.07 ms  p95   5.75 ms
+  t= 12.0s  pkts   601  nina_rx   593  frames_ok   600  rtt avg   4.16 ms  p95   6.21 ms
+  t= 13.0s  pkts   651  nina_rx   643  frames_ok   650  rtt avg   4.27 ms  p95   7.08 ms
+  t= 14.0s  pkts   701  nina_rx   693  frames_ok   700  rtt avg   4.50 ms  p95   7.07 ms
+  t= 15.0s  pkts   751  nina_rx   743  frames_ok   750  rtt avg   4.33 ms  p95   6.83 ms
+  t= 16.0s  pkts   801  nina_rx   793  frames_ok   800  rtt avg   4.80 ms  p95   9.94 ms
+  t= 17.0s  pkts   851  nina_rx   843  frames_ok   850  rtt avg   4.15 ms  p95   6.02 ms
+  t= 18.0s  pkts   901  nina_rx   893  frames_ok   900  rtt avg   4.25 ms  p95   6.31 ms
+  t= 19.0s  pkts   951  nina_rx   943  frames_ok   950  rtt avg   4.34 ms  p95   6.33 ms
+  t= 20.0s  pkts  1000  nina_rx   993  frames_ok  1000  rtt avg   4.06 ms  p95   6.33 ms
+  RESULT frames=1000  frames_ok=1000  frame_loss_%=0.00  pkts_sent=1000  ack_fail=0  fwd_loss_%=0.00  echo_loss_%=0.00  rtt_min=3.66  rtt_avg=4.36  rtt_p50=3.86  rtt_p95=6.83  rtt_p99=9.83  rtt_max=16.79  jitter=0.83  one_way_est=2.18  rssi_fwd=-45.14  rssi_back=-30.19   (times in ms, RSSI in dBm)

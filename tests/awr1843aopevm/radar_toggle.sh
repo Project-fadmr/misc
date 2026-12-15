@@ -2,22 +2,72 @@
 # radar_toggle.sh - toggle the AWR1843AOPEVM mmWave demo between running and stopped.
 #
 # Usage: radar_toggle.sh [toggle|on|off|status]    (default: toggle)
-# Env:   RADAR_CLI  serial CLI port (default: CP2105 port0 by-id path)
+# Env:   RADAR_CLI  serial CLI port (default: auto-detect the CP2105 port0 by-id path)
 #        RADAR_CFG  config sent when the board is unconfigured
 #                   (default: profile_test.cfg next to this script)
 set -u
 
-readonly DEFAULT_PORT=/dev/serial/by-id/usb-Silicon_Labs_CP2105_Dual_USB_to_UART_Bridge_Controller_019C69A2-if00-port0
 readonly SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
-PORT=${RADAR_CLI:-$DEFAULT_PORT}
+PORT=${RADAR_CLI:-}
 CFG=${RADAR_CFG:-$SCRIPT_DIR/profile_test.cfg}
 readonly TIMEOUT=3
-readonly FD=3
-readonly PROMPT='mmwDemo:/>'
+
+# Reader run by python3 on fd 3 (inherited from bash). It first discards stale
+# bytes for 0.3 s, then writes the command and returns once the prompt arrives.
+# Exit codes: 0 ok, 3 prompt timeout, 4 board error, 5 write failed, 6 read failed.
+# Prints the raw reply.
+readonly READER='
+import os, select, sys, time
+fd = 3
+def pump(seconds):
+    end = time.time() + seconds
+    while time.time() < end:
+        if select.select([fd], [], [], end - time.time())[0]:
+            os.read(fd, 65536)
+try:
+    pump(0.3)
+except OSError:
+    sys.exit(6)
+try:
+    os.write(fd, sys.argv[1].encode() + b"\n")
+except OSError:
+    sys.exit(5)
+buf = b""
+end = time.time() + float(sys.argv[2])
+try:
+    while b"mmwDemo:/>" not in buf:
+        left = end - time.time()
+        if left <= 0:
+            sys.stdout.buffer.write(buf.replace(b"\0", b""))
+            sys.exit(3)
+        if select.select([fd], [], [], left)[0]:
+            buf += os.read(fd, 65536)
+except OSError:
+    sys.stdout.buffer.write(buf.replace(b"\0", b""))
+    sys.exit(6)
+sys.stdout.buffer.write(buf.replace(b"\0", b""))
+if b"Error" in buf or b"not recognized" in buf:
+    sys.exit(4)
+'
 
 die() {
   printf 'radar_toggle: %s\n' "$*" >&2
   exit 1
+}
+
+# detect_port: print the one CP2105 port0 under by-id, or fail. Run in $(...), so it exits the subshell.
+detect_port() {
+  local -a found
+  shopt -s nullglob
+  found=(/dev/serial/by-id/usb-Silicon_Labs_CP2105*-if00-port0)
+  shopt -u nullglob
+  case ${#found[@]} in
+    1) printf '%s\n' "${found[0]}" ;;
+    0) die "no CP2105 radar board found (board unplugged?); set RADAR_CLI to pick a port" ;;
+    *) printf 'radar_toggle: several CP2105 radar boards found:\n' >&2
+       printf '  %s\n' "${found[@]}" >&2
+       die "pick one with RADAR_CLI" ;;
+  esac
 }
 
 # fail_cmd <command> <reply> <reason>: report a failed command and exit.
@@ -27,34 +77,41 @@ fail_cmd() {
   exit 1
 }
 
-# drain: discard any stale output left on the port.
-drain() {
-  local junk
-  while IFS= read -r -d '>' -t 0.2 junk <&$FD; do :; done
+# run_cmd <command>: one attempt through the reader. Sets REPLY_TXT and RC.
+run_cmd() {
+  REPLY_TXT=$(python3 -I -c "$READER" "$1" "$TIMEOUT"); RC=$?
 }
 
-# send_cmd <command>: send one line, read until the prompt, check the reply.
+# check_cmd <command>: fail_cmd unless the last run_cmd succeeded.
+check_cmd() {
+  case $RC in
+    0) ;;
+    3) fail_cmd "$1" "$REPLY_TXT" "timed out waiting for prompt" ;;
+    4) fail_cmd "$1" "$REPLY_TXT" "board reported an error" ;;
+    5) fail_cmd "$1" "" "write to port failed" ;;
+    6) fail_cmd "$1" "$REPLY_TXT" "read from port failed" ;;
+    *) fail_cmd "$1" "$REPLY_TXT" "python reader failed (exit $RC)" ;;
+  esac
+}
+
+# send_cmd <command>: send one line through fd 3 and wait for the prompt.
 # Sets REPLY_TXT to the raw reply.
 send_cmd() {
-  local cmd=$1 buf="" chunk
-  printf '%s\n' "$cmd" >&$FD 2>/dev/null || fail_cmd "$cmd" "" "write to port failed"
-  while :; do
-    if ! IFS= read -r -d '>' -t "$TIMEOUT" chunk <&$FD; then
-      fail_cmd "$cmd" "$buf$chunk" "timed out waiting for prompt"
-    fi
-    buf+="$chunk>"
-    [[ $buf == *"$PROMPT" ]] && break
-  done
-  REPLY_TXT=$buf
-  if [[ $buf == *Error* || $buf == *"not recognized"* ]]; then
-    fail_cmd "$cmd" "$buf" "board reported an error"
-  fi
+  run_cmd "$1"
+  check_cmd "$1"
 }
 
 # query_state: sets STATE to the numeric Sensor State.
 query_state() {
-  send_cmd queryDemoStatus
-  STATE=$(sed -n 's/.*Sensor State: *\([0-9][0-9]*\).*/\1/p' <<<"$REPLY_TXT" | tail -n 1)
+  local try
+  # Read-only query only: a dropped byte in the echo makes the board answer
+  # "not recognized", so retry up to 3 times in that case and nothing else.
+  for try in 1 2 3; do
+    run_cmd queryDemoStatus
+    [[ $RC -eq 4 && $REPLY_TXT == *"not recognized"* ]] || break
+  done
+  check_cmd queryDemoStatus
+  STATE=$(LC_ALL=C sed -n 's/.*Sensor State: *\([0-9][0-9]*\).*/\1/p' <<<"$REPLY_TXT" | tail -n 1)
   [[ -n $STATE ]] || fail_cmd queryDemoStatus "$REPLY_TXT" "no 'Sensor State' line in reply"
 }
 
@@ -86,14 +143,14 @@ case $mode in
   *) die "usage: $(basename "$0") [toggle|on|off|status]" ;;
 esac
 
+[[ -n $PORT ]] || PORT=$(detect_port) || exit 1
 [[ -e $PORT ]] || die "serial port $PORT does not exist (board unplugged?)"
 [[ -c $PORT ]] || die "$PORT is not a character device"
 [[ -r $PORT && -w $PORT ]] || die "no read/write access to $PORT"
 
 exec 3<>"$PORT" || die "cannot open $PORT"
 trap 'exec 3>&-' EXIT
-stty -F "$PORT" 115200 raw -echo cs8 -cstopb -parenb -crtscts || die "stty failed on $PORT"
-drain
+stty -F "$PORT" 921600 raw -echo cs8 -cstopb -parenb -crtscts || die "stty failed on $PORT"
 
 query_state
 state_name "$STATE"

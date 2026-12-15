@@ -2,7 +2,7 @@
 """Sector PPI radar view of the live points decoded by radar_live.py.
 
 Usage:
-    python radar_gui.py                      # default port
+    python radar_gui.py                      # auto-detected port
     python radar_gui.py --port /dev/ttyUSB1  # other port
 """
 import argparse
@@ -13,7 +13,7 @@ import threading
 import time
 import tkinter as tk
 
-from radar_live import DEFAULT_PORT, FrameClock, FrameParser, open_port, read_port
+from radar_live import FrameClock, FrameParser, detect_port, open_port, read_port
 
 MAX_RANGE_M = 10.5               # cfarFovCfg -1 0 0.25 10.5 in profile_test.cfg
 RING_STEP_M = 2.0
@@ -184,10 +184,14 @@ def _hex(col):
 
 def main():
     ap = argparse.ArgumentParser(description="Sector PPI view of AWR1843AOPEVM points.")
-    ap.add_argument("--port", default=DEFAULT_PORT, help="data port (default: CP2105 port0 by-id)")
+    ap.add_argument("--port", help="data port (default: auto-detect the CP2105 port0 by-id)")
     args = ap.parse_args()
+    try:
+        port = args.port or detect_port()    # resolve before opening the window
+    except OSError as exc:
+        raise SystemExit(f"radar_gui: {exc}")
     root = tk.Tk()
-    RadarApp(root, args.port)
+    RadarApp(root, port)
     root.mainloop()
     return 0
 

@@ -6,7 +6,7 @@ so it can be shared and replayed with:
     python radar_live.py --file OUT.bin
 
 Usage:
-    python radar_dump.py OUT.bin                 # Ctrl+C to stop
+    python radar_dump.py OUT.bin                 # auto-detected port, Ctrl+C to stop
     python radar_dump.py OUT.bin --port /dev/ttyUSB1
 
 OUT.bin must not exist; it is never overwritten. Every chunk is flushed as it arrives,
@@ -18,20 +18,20 @@ import os
 import subprocess
 import sys
 
-from radar_live import DEFAULT_PORT, open_port, read_port
+from radar_live import detect_port, open_port, read_port
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Record the raw data-port byte stream.")
     ap.add_argument("out", metavar="OUT.bin")
-    ap.add_argument("--port", default=DEFAULT_PORT, help="data port (default: CP2105 port0 by-id)")
+    ap.add_argument("--port", help="data port (default: auto-detect the CP2105 port0 by-id)")
     args = ap.parse_args(argv)
 
     out = fd = None
     total = 0
     rc = 0
     try:
-        fd = open_port(args.port)            # open the port first, so a failure leaves no file
+        fd = open_port(args.port or detect_port())  # open the port first, so a failure leaves no file
         out = open(args.out, "xb")           # fails if the file exists; never overwrites
         for chunk in read_port(fd):
             if chunk is None:                # idle period, nothing to write

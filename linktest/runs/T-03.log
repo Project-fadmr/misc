@@ -1,0 +1,78 @@
+  C3 READY E8:3D:C1:9D:FB:A0
+
+== Throughput: 10 s back-to-back, 32 B packets, each waits for its ACK ==
+  NINA rx     237  lost    0  dup   0  rx_rate    60.7 kbit/s  rssi -48 dBm
+  C3   sent   507  acked   507  tx_goodput   129.8 kbit/s
+  NINA rx     506  lost    0  dup   0  rx_rate   129.5 kbit/s  rssi -48 dBm
+  C3   sent   508  acked   508  tx_goodput   130.0 kbit/s
+  NINA rx     507  lost    0  dup   0  rx_rate   129.8 kbit/s  rssi -48 dBm
+  C3   sent   506  acked   506  tx_goodput   129.5 kbit/s
+  NINA rx     511  lost    0  dup   0  rx_rate   130.8 kbit/s  rssi -49 dBm
+  C3   sent   514  acked   514  tx_goodput   131.6 kbit/s
+  NINA rx     514  lost    0  dup   0  rx_rate   131.6 kbit/s  rssi -49 dBm
+  C3   sent   517  acked   517  tx_goodput   132.4 kbit/s
+  NINA rx     520  lost    0  dup   0  rx_rate   133.1 kbit/s  rssi -49 dBm
+  C3   sent   525  acked   525  tx_goodput   134.4 kbit/s
+  NINA rx     525  lost    0  dup   0  rx_rate   134.4 kbit/s  rssi -49 dBm
+  C3   sent   518  acked   518  tx_goodput   132.6 kbit/s
+  NINA rx     519  lost    0  dup   0  rx_rate   132.9 kbit/s  rssi -49 dBm
+  C3   sent   521  acked   521  tx_goodput   133.4 kbit/s
+  NINA rx     520  lost    0  dup   0  rx_rate   133.1 kbit/s  rssi -49 dBm
+  C3   sent   518  acked   518  tx_goodput   132.6 kbit/s
+  NINA rx     515  lost    0  dup   0  rx_rate   131.8 kbit/s  rssi -49 dBm
+  C3   sent   516  acked   516  tx_goodput   132.1 kbit/s
+  NINA rx     276  lost    0  dup   0  rx_rate    70.7 kbit/s  rssi -49 dBm
+  RESULT pkt_size=32  pkts_sent=5150  ack_ok_%=100.00  rx_loss_%=0.00  dups=0  goodput_kbit/s=131.84  pkts/s=515.00  rssi=-48.73
+
+== Throughput: 10 s back-to-back, 128 B packets, each waits for its ACK ==
+  NINA rx     251  lost    0  dup   0  rx_rate   257.0 kbit/s  rssi -49 dBm
+  C3   sent   329  acked   329  tx_goodput   336.9 kbit/s
+  NINA rx     339  lost    0  dup   0  rx_rate   347.1 kbit/s  rssi -49 dBm
+  C3   sent   346  acked   346  tx_goodput   354.3 kbit/s
+  NINA rx     349  lost    0  dup   0  rx_rate   357.4 kbit/s  rssi -49 dBm
+  C3   sent   350  acked   350  tx_goodput   358.4 kbit/s
+  NINA rx     359  lost    0  dup   0  rx_rate   367.6 kbit/s  rssi -49 dBm
+  C3   sent   358  acked   358  tx_goodput   366.6 kbit/s
+  NINA rx     349  lost    0  dup   0  rx_rate   357.4 kbit/s  rssi -50 dBm
+  C3   sent   349  acked   349  tx_goodput   357.4 kbit/s
+  NINA rx     366  lost    0  dup   0  rx_rate   374.8 kbit/s  rssi -49 dBm
+  C3   sent   367  acked   367  tx_goodput   375.8 kbit/s
+  NINA rx     359  lost    0  dup   0  rx_rate   367.6 kbit/s  rssi -49 dBm
+  C3   sent   361  acked   361  tx_goodput   369.7 kbit/s
+  NINA rx     367  lost    0  dup   0  rx_rate   375.8 kbit/s  rssi -49 dBm
+  C3   sent   365  acked   365  tx_goodput   373.8 kbit/s
+  NINA rx     359  lost    0  dup   0  rx_rate   367.6 kbit/s  rssi -49 dBm
+  C3   sent   360  acked   360  tx_goodput   368.6 kbit/s
+  NINA rx     360  lost    0  dup   0  rx_rate   368.6 kbit/s  rssi -49 dBm
+  C3   sent   360  acked   360  tx_goodput   368.6 kbit/s
+  NINA rx      87  lost    0  dup   0  rx_rate    89.1 kbit/s  rssi -49 dBm
+  RESULT pkt_size=128  pkts_sent=3545  ack_ok_%=100.00  rx_loss_%=0.00  dups=0  goodput_kbit/s=363.01  pkts/s=354.50  rssi=-49.09
+
+== Throughput: 10 s back-to-back, 250 B packets, each waits for its ACK ==
+  NINA rx      15  lost    0  dup   0  rx_rate    30.0 kbit/s  rssi -49 dBm
+  C3   sent   264  acked   264  tx_goodput   528.0 kbit/s
+  NINA rx     262  lost    0  dup   0  rx_rate   524.0 kbit/s  rssi -49 dBm
+  C3   sent   263  acked   263  tx_goodput   526.0 kbit/s
+  NINA rx     264  lost    0  dup   0  rx_rate   528.0 kbit/s  rssi -49 dBm
+  C3   sent   267  acked   267  tx_goodput   534.0 kbit/s
+  NINA rx     268  lost    0  dup   0  rx_rate   536.0 kbit/s  rssi -49 dBm
+  C3   sent   269  acked   269  tx_goodput   538.0 kbit/s
+  NINA rx     268  lost    0  dup   0  rx_rate   536.0 kbit/s  rssi -48 dBm
+  C3   sent   267  acked   267  tx_goodput   534.0 kbit/s
+  NINA rx     268  lost    0  dup   0  rx_rate   536.0 kbit/s  rssi -48 dBm
+  C3   sent   268  acked   268  tx_goodput   536.0 kbit/s
+  NINA rx     268  lost    0  dup   0  rx_rate   536.0 kbit/s  rssi -48 dBm
+  C3   sent   271  acked   271  tx_goodput   542.0 kbit/s
+  NINA rx     271  lost    0  dup   0  rx_rate   542.0 kbit/s  rssi -48 dBm
+  C3   sent   270  acked   270  tx_goodput   540.0 kbit/s
+  NINA rx     271  lost    0  dup   0  rx_rate   542.0 kbit/s  rssi -49 dBm
+  C3   sent   267  acked   267  tx_goodput   534.0 kbit/s
+  NINA rx     266  lost    0  dup   0  rx_rate   532.0 kbit/s  rssi -50 dBm
+  C3   sent   270  acked   270  tx_goodput   540.0 kbit/s
+  NINA rx     255  lost    0  dup   0  rx_rate   510.0 kbit/s  rssi -50 dBm
+  RESULT pkt_size=250  pkts_sent=2676  ack_ok_%=100.00  rx_loss_%=0.00  dups=0  goodput_kbit/s=535.20  pkts/s=267.60  rssi=-48.82
+
+== Throughput summary ==
+  pkt_size=32  pkts_sent=5150  ack_ok_%=100.00  rx_loss_%=0.00  dups=0  goodput_kbit/s=131.84  pkts/s=515.00  rssi=-48.73
+  pkt_size=128  pkts_sent=3545  ack_ok_%=100.00  rx_loss_%=0.00  dups=0  goodput_kbit/s=363.01  pkts/s=354.50  rssi=-49.09
+  pkt_size=250  pkts_sent=2676  ack_ok_%=100.00  rx_loss_%=0.00  dups=0  goodput_kbit/s=535.20  pkts/s=267.60  rssi=-48.82
