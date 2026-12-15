@@ -430,11 +430,6 @@
         "uuid": "638e0756-1c7c-4756-b441-15ae3be812ae"
       },
       {
-        "filename": "sensor_bike.kicad_sch",
-        "name": "sensor_bike",
-        "uuid": "ae1fe201-d541-4e5b-bccd-97bbffc05cba"
-      },
-      {
         "filename": "hud.kicad_sch",
         "name": "edge node",
         "uuid": "eb3deaaa-cf3f-48be-8e06-585936918d7b"
@@ -447,10 +442,6 @@
     [
       "638e0756-1c7c-4756-b441-15ae3be812ae",
       "sensor_car"
-    ],
-    [
-      "ae1fe201-d541-4e5b-bccd-97bbffc05cba",
-      "sensor_bike"
     ],
     [
       "eb3deaaa-cf3f-48be-8e06-585936918d7b",

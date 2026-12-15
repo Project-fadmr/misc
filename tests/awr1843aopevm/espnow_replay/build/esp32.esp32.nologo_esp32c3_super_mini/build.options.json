@@ -1,9 +1,0 @@
-{
-  "additionalFiles": "../..",
-  "compiler.optimization_flags": "-Os",
-  "customBuildProperties": "",
-  "fqbn": "esp32:esp32:nologo_esp32c3_super_mini",
-  "hardwareFolders": "/home/voxy/.arduino15/packages/esp32/hardware/esp32/4.0.0,/home/voxy/.arduino15/packages/esp32/hardware/esp32/4.0.0",
-  "otherLibrariesFolders": "/home/voxy/Arduino/libraries",
-  "sketchLocation": "/home/voxy/Projects/faðmr/misc/tests/awr1843aopevm/espnow_replay"
-}
